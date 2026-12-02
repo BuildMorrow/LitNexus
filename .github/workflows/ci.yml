@@ -8,8 +8,22 @@ on:
 
 jobs:
   backend:
-    name: Backend Lint & Tests
+    name: Backend Lint, Alembic & Tests
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: litnexus
+          POSTGRES_PASSWORD: litnexus_dev_pass
+          POSTGRES_DB: litnexus
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U litnexus -d litnexus"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: backend
@@ -24,7 +38,14 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run Ruff lint
         run: ruff check app tests scripts eval
-      - name: Run Pytest suite
+      - name: Run Alembic migrations against PostgreSQL + pgvector
+        env:
+          DATABASE_URL: postgresql+asyncpg://litnexus:litnexus_dev_pass@localhost:5432/litnexus
+        run: alembic upgrade head
+      - name: Run Pytest suite (unit + live PostgreSQL/pgvector E2E)
+        env:
+          DATABASE_URL: postgresql+asyncpg://litnexus:litnexus_dev_pass@localhost:5432/litnexus
+          RUN_PG_INTEGRATION_TESTS: "1"
         run: pytest tests/ -q
       - name: Run offline evaluation benchmark
         run: python -m eval.run_eval

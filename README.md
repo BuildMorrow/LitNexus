@@ -30,7 +30,21 @@ Trước khi bắt tay vào phát triển tính năng mới, bạn có thể đ�
 
 ---
 
-## Cài đặt & Khởi chạy Local
+## Cài đặt & Khởi chạy
+
+### Cách 1: Khởi chạy toàn bộ hệ thống bằng Docker (Khuyên dùng)
+```bash
+cp .env.example .env
+# Mở .env và điền GEMINI_API_KEY hoặc OPENAI_API_KEY
+
+docker compose up -d --build
+# (Tuỳ chọn) Nạp dữ liệu mẫu cho demo trực tiếp trên PostgreSQL + pgvector:
+docker compose exec backend python -m scripts.seed_demo
+```
+- Frontend (Nginx + React): `http://localhost:5173`
+- Backend Swagger UI: `http://localhost:8000/docs`
+
+### Cách 2: Khởi chạy Local (Dev Mode)
 
 ### 1. Chuẩn bị biến môi trường & Database
 ```bash
