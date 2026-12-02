@@ -76,8 +76,8 @@ async def test_e2e_auth_multi_tenant_isolation_and_pgvector_rag():
     """Verify full register/login/project flow, strict tenant isolation, and pgvector RRF retrieval."""
     await engine.dispose()
     suffix = uuid.uuid4().hex[:8]
-    email_a = f"alice_{suffix}@litnexus.test"
-    email_b = f"bob_{suffix}@litnexus.test"
+    email_a = f"alice_{suffix}@litnexus.ai"
+    email_b = f"bob_{suffix}@litnexus.ai"
     password = "StrongPassword123!"
 
     try:
